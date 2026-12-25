@@ -895,6 +895,34 @@ Future<List<TRadioMenu<String>>> toolbarImageQuality(
   ], ownedActionIds: _kToolbarImageQualityActionIds);
 }
 
+Future<List<TRadioMenu<int>>> toolbarFps(
+    BuildContext context, String id, FFI ffi) async {
+  final quality =
+      await bind.sessionGetImageQuality(sessionId: ffi.sessionId) ?? '';
+  final fpsOption =
+      await bind.sessionGetOption(sessionId: ffi.sessionId, arg: 'custom-fps');
+  final currentFps = quality == kRemoteImageQualityCustom
+      ? (int.tryParse(fpsOption ?? '') ?? kDefaultFps.round())
+      : 30;
+  onChanged(int? value) async {
+    if (value == null) return;
+    if (quality != kRemoteImageQualityCustom) {
+      await bind.sessionSetImageQuality(
+          sessionId: ffi.sessionId, value: kRemoteImageQualityCustom);
+    }
+    await bind.sessionSetCustomFps(sessionId: ffi.sessionId, fps: value);
+  }
+
+  return kFpsPresets
+      .map((fps) => TRadioMenu<int>(
+            child: Text('$fps FPS'),
+            value: fps,
+            groupValue: currentFps,
+            onChanged: onChanged,
+          ))
+      .toList();
+}
+
 Future<List<TRadioMenu<String>>> toolbarCodec(
     BuildContext context, String id, FFI ffi) async {
   final sessionId = ffi.sessionId;

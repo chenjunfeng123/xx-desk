@@ -3409,8 +3409,12 @@ impl LoginConfigHandler {
             };
             msg.custom_image_quality = quality << 8;
             #[cfg(feature = "flutter")]
-            if let Some(custom_fps) = self.options.get("custom-fps") {
-                let mut custom_fps = custom_fps.parse().unwrap_or(30);
+            {
+                let mut custom_fps = self
+                    .options
+                    .get("custom-fps")
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or(if allow_more { 60 } else { 30 });
                 if !allow_more && custom_fps > 30 {
                     custom_fps = 30;
                 }

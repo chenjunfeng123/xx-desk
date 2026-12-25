@@ -1769,6 +1769,7 @@ class _DisplayMenuState extends State<_DisplayMenu> {
         viewStyle(customPercent: _customPercent),
         scrollStyle(state, colorScheme),
         imageQuality(),
+        fpsPreset(),
         codec(),
         if (ffi.connType == ConnType.defaultConn)
           _ResolutionsMenu(
@@ -1981,6 +1982,26 @@ class _DisplayMenuState extends State<_DisplayMenu> {
             child: Text(translate('Image Quality')),
             menuChildren: v
                 .map((e) => RdoMenuButton<String>(
+                    value: e.value,
+                    groupValue: e.groupValue,
+                    onChanged: e.onChanged,
+                    child: e.child,
+                    ffi: ffi))
+                .toList(),
+          );
+        });
+  }
+
+  fpsPreset() {
+    return futureBuilder(
+        future: toolbarFps(context, widget.id, widget.ffi),
+        hasData: (data) {
+          final v = data as List<TRadioMenu<int>>;
+          return _SubmenuButton(
+            ffi: widget.ffi,
+            child: Text(translate('FPS')),
+            menuChildren: v
+                .map((e) => RdoMenuButton<int>(
                     value: e.value,
                     groupValue: e.groupValue,
                     onChanged: e.onChanged,
